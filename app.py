@@ -19,20 +19,36 @@ def predict():
         # Get inputs from form
         hours = float(request.form["hours"])
         scores = float(request.form["scores"])
-        extra = 1 if request.form["extra"] == "Yes" else 0
+        extra = request.form["extra"]
         sleep = float(request.form["sleep"])
         questions = float(request.form["questions"])
 
         # Prepare data
-        data = np.array([[hours, scores, extra, sleep, questions]])
+        extra_val = 1 if extra == "Yes" else 0
+        data = np.array([[hours, scores, extra_val, sleep, questions]])
         data_scaled = scaler.transform(data)
-
         prediction = model.predict(data_scaled)[0]
 
-        return render_template("index.html", prediction=round(prediction,2))
+        # Pass both prediction AND original form values back
+        return render_template("index.html",
+            prediction=round(prediction, 2),
+            hours=hours,
+            scores=scores,
+            extra=extra,
+            sleep=sleep,
+            questions=questions
+        )
 
-    except:
-        return render_template("index.html", prediction="Error")
+    except Exception as e:
+        # On error, still try to preserve whatever was submitted
+        return render_template("index.html",
+            prediction="Error",
+            hours=request.form.get("hours", ""),
+            scores=request.form.get("scores", ""),
+            extra=request.form.get("extra", "No"),
+            sleep=request.form.get("sleep", ""),
+            questions=request.form.get("questions", "")
+        )
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)),debug=True)

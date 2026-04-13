@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 60px;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeDown 0.6s ease both;
+    }
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(99,179,237,0.15);
+      border: 1px solid rgba(99,179,237,0.35);
+      color: #63b3ed;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 700;
+      color: #f0f6ff;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .header h1 span { color: #63b3ed; }
+    .header p {
+      font-size: 15px;
+      color: #94a3b8;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── Stats row ───────────────────────────────────────── */
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 22px;
+      text-align: center;
+      min-width: 120px;
+    }
+    .stat-card .val { font-size: 22px; font-weight: 700; color: #63b3ed; }
+    .stat-card .lbl { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+
+    /* ── Card ────────────────────────────────────────────── */
+    .card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(99,179,237,0.2);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      padding: 36px 40px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+      animation: fadeUp 0.6s 0.15s ease both;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title svg { color: #63b3ed; flex-shrink: 0; }
+
+    /* ── Form fields ─────────────────────────────────────── */
+    .fields { display: flex; flex-direction: column; gap: 18px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .field label .icon { font-size: 14px; }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 15px;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .field input:focus,
+    .field select:focus {
+      border-color: #63b3ed;
+      background: rgba(99,179,237,0.07);
+      box-shadow: 0 0 0 3px rgba(99,179,237,0.15);
+    }
+    .field input::placeholder { color: #475569; }
+    .field select option { background: #1e293b; color: #e2e8f0; }
+
+    .hint {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    /* Two-column grid for compact fields */
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    /* ── Button ──────────────────────────────────────────── */
+    .btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(37,99,235,0.4);
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow: 0 6px 28px rgba(37,99,235,0.55);
+      transform: translateY(-1px);
+    }
+    .btn:active { transform: translateY(0); }
+
+    /* ── Result card ─────────────────────────────────────── */
+    .result-card {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(37,99,235,0.18), rgba(99,179,237,0.12));
+      border: 1.5px solid rgba(99,179,237,0.35);
+      border-radius: 16px;
+      padding: 24px 28px;
+      text-align: center;
+      animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    .result-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #63b3ed;
+      margin-bottom: 8px;
+    }
+    .result-value {
+      font-size: 52px;
+      font-weight: 700;
+      color: #f0f6ff;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .result-value small { font-size: 20px; font-weight: 400; color: #94a3b8; }
+    .result-bar-wrap {
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin: 14px 0 10px;
+    }
+    .result-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #63b3ed);
+      transition: width 0.8s ease;
+    }
+    .result-grade {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+    .grade-a  { background: rgba(34,197,94,0.2);  color: #4ade80; border: 1px solid rgba(34,197,94,0.4);  }
+    .grade-b  { background: rgba(99,179,237,0.2); color: #63b3ed; border: 1px solid rgba(99,179,237,0.4); }
+    .grade-c  { background: rgba(251,191,36,0.2); color: #fbbf24; border: 1px solid rgba(251,191,36,0.4); }
+    .grade-d  { background: rgba(239,68,68,0.2);  color: #f87171; border: 1px solid rgba(239,68,68,0.4);  }
+
+    .error-card {
+      margin-top: 20px;
+      background: rgba(239,68,68,0.1);
+      border: 1.5px solid rgba(239,68,68,0.35);
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: #f87171;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* ── Footer tip ──────────────────────────────────────── */
+    .tip {
+      margin-top: 28px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 12.5px;
+      color: #64748b;
+      text-align: center;
+      max-width: 560px;
+      animation: fadeUp 0.6s 0.25s ease both;
+    }
+    .tip strong { color: #94a3b8; }
+
+    /* ── Animations ──────────────────────────────────────── */
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-18px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(18px);  } to { opacity:1; transform:translateY(0); } }
+    @keyframes popIn    { from { opacity:0; transform:scale(0.9);        } to { opacity:1; transform:scale(1);   } }
+
+    @media (max-width: 520px) {
+      .card { padding: 28px 20px; }
+      .fields-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">
+      <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 11H9v-2h2v2zm0-4H9V7h2v4z"/></svg>
+      AI-Powered · KNN Regression Model
+    </div>
+    <h1>Student <span>Performance</span> Predictor</h1>
+    <p>Enter a student's study habits and academic profile to predict their Performance Index using a machine learning model trained on 10,000 student records.</p>
+  </div>
+
+  <!-- Stats row -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="val">10K</div><div class="lbl">Records trained</div></div>
+    <div class="stat-card"><div class="val">98.5%</div><div class="lbl">R² accuracy</div></div>
+    <div class="stat-card"><div class="val">5</div><div class="lbl">Input features</div></div>
+    <div class="stat-card"><div class="val">0–100</div><div class="lbl">Score range</div></div>
+  </div>
+
+  <!-- Main card -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Student Profile — Enter Details Below
+    </div>
+
+    <form action="/predict" method="post">
+      <div class="fields">
+
+        <!-- Row 1: Hours + Previous Scores -->
+        <div class="fields-grid">
+          <div class="field">
+            <label><span class="icon">📚</span> Hours Studied / Day</label>
+            <input type="number" name="hours" min="1" max="9" step="1" placeholder="e.g. 6" required />
+            <span class="hint">Range: 1 – 9 hours</span>
+          </div>
+          <div class="field">
+            <label><span class="icon">📝</span> Previous Score</label>
+            <input type="number" name="scores" min="0" max="100" step="1" placeholder="e.g. 75" required />
+            <span class="hint">Out of 100</span>
+          </div>
+        </div>
+
+        <!-- Row 2: Sleep + Questions -->
+        <div class="fields-grid">
+          <div class="field">
+            <label><span class="icon">🌙</span> Sleep Hours / Night</label>
+            <input type="number" name="sleep" min="1" max="12" step="1" placeholder="e.g. 7" required />
+            <span class="hint">Average hours of sleep</span>
+          </div>
+          <div class="field">
+            <label><span class="icon">✏️</span> Practice Papers Done</label>
+            <input type="number" name="questions" min="0" max="100" step="1" placeholder="e.g. 5" required />
+            <span class="hint">Sample question papers</span>
+          </div>
+        </div>
+
+        <!-- Row 3: Extracurricular -->
+        <div class="field">
+          <label><span class="icon">🏆</span> Extracurricular Activities</label>
+          <select name="extra" required>
+            <option value="" disabled selected>Select participation status</option>
+            <option value="No">No — Not participating</option>
+            <option value="Yes">Yes — Actively participating</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Predict Performance Index
+        </button>
+      </div>
+    </form>
+
+    <!-- Result display (Flask injects `prediction`) -->
+    {% if prediction is defined and prediction != "" %}
+      {% if prediction == "Error" %}
+        <div class="error-card">
+          ⚠️ Something went wrong. Please ensure all fields are filled in correctly and try again.
+        </div>
+      {% else %}
+        {% set score = prediction | float %}
+        <div class="result-card">
+          <div class="result-label">Predicted Performance Index</div>
+          <div class="result-value">{{ prediction }}<small> / 100</small></div>
+          <div class="result-bar-wrap">
+            <div class="result-bar" style="width: {{ prediction }}%;"></div>
+          </div>
+          {% if score >= 80 %}
+            <span class="result-grade grade-a">🎉 Excellent Performance</span>
+          {% elif score >= 60 %}
+            <span class="result-grade grade-b">👍 Good Performance</span>
+          {% elif score >= 40 %}
+            <span class="result-grade grade-c">📈 Average — Needs Improvement</span>
+          {% else %}
+            <span class="result-grade grade-d">⚠️ Below Average — Needs Attention</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <!-- Footer tip -->
+  <div class="tip">
+    <strong>How it works:</strong> This tool uses a K-Nearest Neighbours regression model trained on 10,000 real student records. Predictions are based on study hours, previous academic scores, sleep patterns, extracurricular participation, and practice effort.
+  </div>
+
+</body>
+</html>

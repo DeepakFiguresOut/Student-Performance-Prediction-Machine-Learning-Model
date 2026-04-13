@@ -1,29 +1,591 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Performance Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --surface: #111827;
+            --card: #151e2e;
+            --border: rgba(99, 179, 237, 0.15);
+            --accent: #63b3ed;
+            --accent2: #90cdf4;
+            --gold: #f6c90e;
+            --text: #e2e8f0;
+            --muted: #718096;
+            --danger: #fc8181;
+            --success: #68d391;
+            --glow: rgba(99, 179, 237, 0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99,179,237,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99,179,237,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Glowing orbs */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99,179,237,0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-bottom {
+            position: fixed;
+            bottom: -300px;
+            left: -100px;
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(246,201,14,0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 24px 80px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 56px;
+            animation: fadeDown 0.8s ease both;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99,179,237,0.1);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 24px;
+        }
+
+        .badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 2s ease infinite;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 6vw, 64px);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, var(--accent2) 60%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 16px;
+            font-weight: 300;
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Stats strip */
+        .stats-strip {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 36px 0 56px;
+            padding: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            animation: fadeUp 0.8s 0.2s ease both;
+        }
+
+        .stat { text-align: center; }
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px;
+            animation: fadeUp 0.8s 0.3s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--gold), transparent);
+        }
+
+        .card-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* Form grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .label-icon {
+            font-size: 16px;
+        }
+
+        .field-desc {
+            font-size: 11px;
+            color: rgba(113,128,150,0.7);
+            margin-top: -4px;
+        }
+
+        input[type="number"],
+        select {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(99,179,237,0.2);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            color: var(--text);
+            transition: all 0.2s ease;
+            outline: none;
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            border-color: var(--accent);
+            background: rgba(99,179,237,0.06);
+            box-shadow: 0 0 0 3px rgba(99,179,237,0.12);
+        }
+
+        input[type="number"]::placeholder { color: var(--muted); }
+
+        /* Range visual for select */
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '▾';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent);
+            pointer-events: none;
+            font-size: 14px;
+        }
+        .select-wrap select { padding-right: 40px; cursor: pointer; }
+        .select-wrap select option { background: var(--surface); }
+
+        /* Submit button */
+        .btn-wrap {
+            margin-top: 36px;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent) 0%, #4299e1 100%);
+            border: none;
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            color: #0b0f1a;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            letter-spacing: 0.02em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button[type="submit"]::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(99,179,237,0.4);
+        }
+
+        button[type="submit"]:active { transform: translateY(0); }
+
+        /* Result section */
+        .result-section {
+            margin-top: 32px;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(104,211,145,0.08) 0%, rgba(99,179,237,0.08) 100%);
+            border: 1px solid rgba(104,211,145,0.3);
+            border-radius: 18px;
+            padding: 32px 36px;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .result-icon {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            box-shadow: 0 0 30px rgba(104,211,145,0.3);
+        }
+
+        .result-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--success);
+            margin-bottom: 6px;
+        }
+
+        .result-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .result-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* Progress bar */
+        .progress-wrap {
+            margin-top: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 100px;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* Error */
+        .error-card {
+            background: rgba(252,129,129,0.08);
+            border: 1px solid rgba(252,129,129,0.3);
+            border-radius: 14px;
+            padding: 20px 24px;
+            color: var(--danger);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Features row */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 28px;
+            animation: fadeUp 0.8s 0.5s ease both;
+        }
+
+        .feature {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .feature-icon { font-size: 24px; margin-bottom: 10px; }
+        .feature-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+        .feature-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+        /* Animations */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .stats-strip { gap: 20px; flex-wrap: wrap; }
+            .features { grid-template-columns: 1fr; }
+            .card { padding: 28px 20px; }
+            .result-card { flex-direction: column; text-align: center; }
+            .result-value { font-size: 40px; }
+        }
+    </style>
 </head>
 <body>
 
-<h2>Enter Student Details</h2>
+<div class="orb-bottom"></div>
 
-<form action="/predict" method="post">
-    Hours Studied: <input type="number" name="hours"><br><br>
-    Previous Scores: <input type="number" name="scores"><br><br>
-    
-    Extracurricular:
-    <select name="extra">
-        <option>No</option>
-        <option>Yes</option>
-    </select><br><br>
+<div class="wrapper">
 
-    Sleep Hours: <input type="number" name="sleep"><br><br>
-    Questions Practised: <input type="number" name="questions"><br><br>
+    <!-- Header -->
+    <header>
+        <!-- <div class="badge">AI-Powered Analytics</div> -->
+        <h1>Student Performance<br>Predictor</h1>
+        <p class="subtitle">Enter a student's academic profile below and our machine learning model will instantly predict their Performance Index.</p>
+    </header>
 
-    <button type="submit">Predict</button>
-</form>
+    <!-- Stats
+    <div class="stats-strip">
+        <div class="stat">
+            <div class="stat-value">5</div>
+            <div class="stat-label">Input Features</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">MLR</div>
+            <div class="stat-label">Algorithm</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">0–100</div>
+            <div class="stat-label">Score Range</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">Real-time</div>
+            <div class="stat-label">Prediction</div>
+        </div>
+    </div> -->
 
-<h3>Prediction: {{ prediction }}</h3>
+    <!-- Form Card -->
+    <div class="card">
+        <!-- Result -->
+        {% if prediction is defined and prediction != "" %}
+        <div class="result-section">
+
+            {% if prediction == "Error" %}
+            <div class="error-card">
+                ⚠️ Something went wrong. Please check your inputs and try again.
+            </div>
+
+            {% else %}
+            <div class="result-card">
+                <div class="result-icon">🎯</div>
+                <div>
+                    <div class="result-label">Predicted Performance Index</div>
+                    <div class="result-value">{{ prediction }}</div>
+                    <div class="result-sub">
+                        {% set score = prediction | float %}
+                        {% if score >= 80 %}🟢 Excellent performance predicted — keep it up!
+                        {% elif score >= 60 %}🟡 Good performance — a little more effort can go a long way.
+                        {% else %}🔴 Needs improvement — focus on study habits and practice.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-wrap">
+                <div class="progress-header">
+                    <span>Performance Score</span>
+                    <span>{{ prediction }} / 100</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ [prediction | float, 100] | min }}%"></div>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+        <br>
+        <br>
+        <div class="card-title">Student Profile Inputs</div>
+
+        <form action="/predict" method="post">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label><span class="label-icon">📚</span> Hours Studied</label>
+                    <input type="number" name="hours" placeholder="e.g. 6" min="1" max="100"  required>
+                </div>
+
+                <div class="field">
+                    <label><span class="label-icon">📝</span> Previous Scores</label>
+                    <input type="number" name="scores" placeholder="e.g. 78" min="0" max="100"  required>
+                </div>
+
+                <div class="field">
+                    <label><span class="label-icon">😴</span> Sleep Hours</label>
+                    <input type="number" name="sleep" placeholder="e.g. 7" min="0" max="12"  required>
+                </div>
+
+                <div class="field">
+                    <label><span class="label-icon">✏️</span> Questions Practised</label>
+                    <input type="number" name="questions" placeholder="e.g. 45" min="0" max="100"  required>
+                </div>
+
+                <div class="field full">
+                    <label><span class="label-icon">🏅</span> Extracurricular Activities</label>
+                    <div class="select-wrap">
+                        <select name="extra">
+                            <option >No — not participating</option>
+                            <option >Yes — actively participating</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="btn-wrap">
+                <button type="submit">⚡ Predict Performance Index</button>
+            </div>
+        </form>
+
+        
+
+    </div>
+
+    <!-- Feature highlights
+    <div class="features">
+        <div class="feature">
+            <div class="feature-icon">🧠</div>
+            <div class="feature-title">ML-Powered</div>
+            <div class="feature-desc">Multiple Linear Regression trained on real student data</div>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">Instant Results</div>
+            <div class="feature-desc">Real-time prediction in milliseconds via Flask backend</div>
+        </div>
+        <div class="feature">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">5 Key Factors</div>
+            <div class="feature-desc">Study time, scores, sleep, practice, and activities</div>
+        </div>
+    </div> -->
+
+</div>
 
 </body>
 </html>
