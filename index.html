@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Performance Predictor</title>
+</head>
+<body>
+
+<h2>Enter Student Details</h2>
+
+<form action="/predict" method="post">
+    Hours Studied: <input type="number" name="hours"><br><br>
+    Previous Scores: <input type="number" name="scores"><br><br>
+    
+    Extracurricular:
+    <select name="extra">
+        <option>No</option>
+        <option>Yes</option>
+    </select><br><br>
+
+    Sleep Hours: <input type="number" name="sleep"><br><br>
+    Questions Practised: <input type="number" name="questions"><br><br>
+
+    <button type="submit">Predict</button>
+</form>
+
+<h3>Prediction: {{ prediction }}</h3>
+
+</body>
+</html>
